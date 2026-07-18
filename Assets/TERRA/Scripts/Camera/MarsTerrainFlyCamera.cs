@@ -30,8 +30,18 @@ namespace TERRA.CameraControl
 
         private void Start()
         {
-            if (groundMode) SnapToGround();
+            if (groundMode)
+            {
+                SnapToGround();
+            }
             else UpdateHeightAboveGround();
+
+            LockCursor();
+        }
+
+        private void OnDisable()
+        {
+            ReleaseCursor();
         }
 
         private void Update()
@@ -42,23 +52,36 @@ namespace TERRA.CameraControl
 
             if (keyboard.gKey.wasPressedThisFrame)
             {
+                ReleaseCursor();
                 SceneManager.LoadScene("MarsGlobe");
                 return;
             }
 
-            if (keyboard.fKey.wasPressedThisFrame) groundMode = !groundMode;
+            if (keyboard.fKey.wasPressedThisFrame)
+            {
+                groundMode = !groundMode;
+                LockCursor();
+            }
             if (keyboard.digit1Key.wasPressedThisFrame) GoToLandingSite();
             if (keyboard.digit2Key.wasPressedThisFrame) GoToHiRiseSurvey();
             if (keyboard.digit3Key.wasPressedThisFrame) GoToRegionalSurvey();
 
-            if (mouse.leftButton.isPressed || mouse.rightButton.isPressed)
+            if (keyboard.escapeKey.wasPressedThisFrame)
+            {
+                ReleaseCursor();
+            }
+            else if (Cursor.lockState != CursorLockMode.Locked && mouse.leftButton.wasPressedThisFrame)
+            {
+                LockCursor();
+            }
+
+            if (Cursor.lockState == CursorLockMode.Locked)
             {
                 Vector2 lookDelta = mouse.delta.ReadValue();
-                // Grab-style drag: pulling the view left turns the camera right, and
-                // pulling it upward pitches the camera down. The globe uses its own
-                // camera controller and is intentionally unaffected by this behavior.
-                yaw -= lookDelta.x * lookSensitivity;
-                pitch = Mathf.Clamp(pitch + lookDelta.y * lookSensitivity, -89.0f, 89.0f);
+                // Minecraft-style first-person look in both ground and flight modes:
+                // the cursor stays centred and no mouse button needs to be held.
+                yaw += lookDelta.x * lookSensitivity;
+                pitch = Mathf.Clamp(pitch - lookDelta.y * lookSensitivity, -89.0f, 89.0f);
                 transform.rotation = Quaternion.Euler(pitch, yaw, 0.0f);
             }
 
@@ -98,6 +121,7 @@ namespace TERRA.CameraControl
         private void GoToLandingSite()
         {
             groundMode = true;
+            LockCursor();
             transform.position = new Vector3(0.0f, 20.0f, -120.0f);
             // A modest downward pitch keeps nearby rocks and ripples visible while retaining
             // enough horizon for orientation, like a rover mast camera rather than a level eye.
@@ -108,6 +132,7 @@ namespace TERRA.CameraControl
         private void GoToHiRiseSurvey()
         {
             groundMode = false;
+            LockCursor();
             transform.position = new Vector3(0.0f, 330.0f, -390.0f);
             SetLookDirection(Vector3.zero);
             UpdateHeightAboveGround();
@@ -116,6 +141,7 @@ namespace TERRA.CameraControl
         private void GoToRegionalSurvey()
         {
             groundMode = false;
+            LockCursor();
             transform.position = new Vector3(0.0f, 24500.0f, -24500.0f);
             SetLookDirection(Vector3.zero);
             UpdateHeightAboveGround();
@@ -169,8 +195,20 @@ namespace TERRA.CameraControl
                 $"Mode: {(groundMode ? "GROUND" : "FLIGHT")}    Local position: {transform.position.x:0} E, {transform.position.z:0} N", labelStyle);
             GUI.Label(new Rect(34, y + 62, 460, 22),
                 $"Height above terrain: {heightAboveGround:0.0} m    Data: CTX 20 m + HiRISE 1 m", labelStyle);
-            GUI.Label(new Rect(34, y + 86, 460, 22),
-                "1 ground   2 HiRISE survey   3 regional survey   F fly/ground   G globe", labelStyle);
+            GUI.Label(new Rect(34, y + 86, 560, 22),
+                "Mouse look   Esc release   Click re-lock   1/2/3 views   F mode   G globe", labelStyle);
+        }
+
+        private static void LockCursor()
+        {
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+        }
+
+        private static void ReleaseCursor()
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
         }
 
         private static float Axis(bool positive, bool negative)
