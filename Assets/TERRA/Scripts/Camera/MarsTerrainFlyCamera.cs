@@ -1,0 +1,178 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+
+namespace TERRA.CameraControl
+{
+    [RequireComponent(typeof(Camera))]
+    public sealed class MarsTerrainFlyCamera : MonoBehaviour
+    {
+        [SerializeField, Min(0.1f)] private float walkSpeed = 6.0f;
+        [SerializeField, Min(0.1f)] private float flySpeed = 65.0f;
+        [SerializeField, Min(1.0f)] private float fastMultiplier = 4.0f;
+        [SerializeField, Min(0.01f)] private float lookSensitivity = 0.18f;
+        [SerializeField, Min(0.1f)] private float scrollSensitivity = 8.0f;
+        [SerializeField, Min(0.1f)] private float eyeHeight = 4.0f;
+        [SerializeField] private bool groundMode;
+
+        private float yaw;
+        private float pitch;
+        private float heightAboveGround;
+        private GUIStyle headingStyle;
+        private GUIStyle labelStyle;
+
+        private void OnEnable()
+        {
+            Vector3 euler = transform.eulerAngles;
+            yaw = euler.y;
+            pitch = euler.x > 180.0f ? euler.x - 360.0f : euler.x;
+        }
+
+        private void Start()
+        {
+            if (groundMode) SnapToGround();
+            else UpdateHeightAboveGround();
+        }
+
+        private void Update()
+        {
+            Keyboard keyboard = Keyboard.current;
+            Mouse mouse = Mouse.current;
+            if (keyboard == null || mouse == null) return;
+
+            if (keyboard.gKey.wasPressedThisFrame)
+            {
+                SceneManager.LoadScene("MarsGlobe");
+                return;
+            }
+
+            if (keyboard.fKey.wasPressedThisFrame) groundMode = !groundMode;
+            if (keyboard.digit1Key.wasPressedThisFrame) GoToLandingSite();
+            if (keyboard.digit2Key.wasPressedThisFrame) GoToHiRiseSurvey();
+            if (keyboard.digit3Key.wasPressedThisFrame) GoToRegionalSurvey();
+
+            if (mouse.leftButton.isPressed || mouse.rightButton.isPressed)
+            {
+                Vector2 lookDelta = mouse.delta.ReadValue();
+                yaw += lookDelta.x * lookSensitivity;
+                pitch = Mathf.Clamp(pitch - lookDelta.y * lookSensitivity, -89.0f, 89.0f);
+                transform.rotation = Quaternion.Euler(pitch, yaw, 0.0f);
+            }
+
+            float strafe = Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed);
+            float forward = Axis(keyboard.wKey.isPressed, keyboard.sKey.isPressed);
+            Vector3 movement;
+            float speed = groundMode ? walkSpeed : flySpeed;
+            if (groundMode)
+            {
+                Vector3 flatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+                Vector3 flatRight = Vector3.ProjectOnPlane(transform.right, Vector3.up).normalized;
+                movement = (flatRight * strafe) + (flatForward * forward);
+            }
+            else
+            {
+                movement = transform.TransformDirection(new Vector3(
+                    strafe,
+                    Axis(keyboard.eKey.isPressed, keyboard.qKey.isPressed),
+                    forward));
+            }
+            if (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed)
+            {
+                speed *= fastMultiplier;
+            }
+
+            transform.position += movement.normalized * speed * Time.unscaledDeltaTime;
+            if (!groundMode)
+            {
+                float scroll = mouse.scroll.ReadValue().y / 120.0f;
+                transform.position += transform.forward * scroll * scrollSensitivity;
+            }
+
+            if (groundMode) SnapToGround();
+            else UpdateHeightAboveGround();
+        }
+
+        private void GoToLandingSite()
+        {
+            groundMode = true;
+            transform.position = new Vector3(0.0f, 20.0f, -120.0f);
+            // A modest downward pitch keeps nearby rocks and ripples visible while retaining
+            // enough horizon for orientation, like a rover mast camera rather than a level eye.
+            SetLookDirection(new Vector3(0.0f, -73.0f, 45.0f));
+            SnapToGround();
+        }
+
+        private void GoToHiRiseSurvey()
+        {
+            groundMode = false;
+            transform.position = new Vector3(0.0f, 330.0f, -390.0f);
+            SetLookDirection(Vector3.zero);
+            UpdateHeightAboveGround();
+        }
+
+        private void GoToRegionalSurvey()
+        {
+            groundMode = false;
+            transform.position = new Vector3(0.0f, 24500.0f, -24500.0f);
+            SetLookDirection(Vector3.zero);
+            UpdateHeightAboveGround();
+        }
+
+        private void SetLookDirection(Vector3 target)
+        {
+            transform.LookAt(target);
+            Vector3 euler = transform.eulerAngles;
+            yaw = euler.y;
+            pitch = euler.x > 180.0f ? euler.x - 360.0f : euler.x;
+        }
+
+        private void SnapToGround()
+        {
+            Vector3 rayOrigin = transform.position + (Vector3.up * 1200.0f);
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 5000.0f))
+            {
+                transform.position = new Vector3(transform.position.x, hit.point.y + eyeHeight,
+                    transform.position.z);
+                heightAboveGround = eyeHeight;
+            }
+        }
+
+        private void UpdateHeightAboveGround()
+        {
+            Vector3 rayOrigin = transform.position + (Vector3.up * 1200.0f);
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 70000.0f))
+                heightAboveGround = Mathf.Max(0.0f, transform.position.y - hit.point.y);
+            else
+                heightAboveGround = transform.position.y;
+        }
+
+        private void OnGUI()
+        {
+            headingStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 18,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = new Color(1.0f, 0.79f, 0.62f) }
+            };
+            labelStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 13,
+                normal = { textColor = Color.white }
+            };
+            float y = Screen.height - 142.0f;
+            GUI.Box(new Rect(18, y, 590, 124), GUIContent.none);
+            GUI.Label(new Rect(34, y + 9, 460, 25), "JEZERO SURFACE EXPLORATION", headingStyle);
+            GUI.Label(new Rect(34, y + 38, 460, 22),
+                $"Mode: {(groundMode ? "GROUND" : "FLIGHT")}    Local position: {transform.position.x:0} E, {transform.position.z:0} N", labelStyle);
+            GUI.Label(new Rect(34, y + 62, 460, 22),
+                $"Height above terrain: {heightAboveGround:0.0} m    Data: CTX 20 m + HiRISE 1 m", labelStyle);
+            GUI.Label(new Rect(34, y + 86, 460, 22),
+                "1 ground   2 HiRISE survey   3 regional survey   F fly/ground   G globe", labelStyle);
+        }
+
+        private static float Axis(bool positive, bool negative)
+        {
+            return (positive ? 1.0f : 0.0f) - (negative ? 1.0f : 0.0f);
+        }
+    }
+}

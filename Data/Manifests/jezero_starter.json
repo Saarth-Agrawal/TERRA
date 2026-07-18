@@ -1,0 +1,38 @@
+{
+  "id": "usgs-jezero-hirise-trn-starter-500m",
+  "site": "Jezero Crater, Perseverance landing vicinity",
+  "center": {
+    "latitude_degrees_planetocentric": 18.4447,
+    "longitude_degrees_positive_east": 77.4508,
+    "projected_easting_metres": 4590872.742938085,
+    "projected_northing_metres": 1093304.0134081263
+  },
+  "crop": {
+    "width_metres": 500,
+    "height_metres": 500,
+    "upper_left_easting_metres": 4590622.742938085,
+    "upper_left_northing_metres": 1093554.0134081263,
+    "lower_right_easting_metres": 4591122.742938085,
+    "lower_right_northing_metres": 1093054.0134081263
+  },
+  "projection": "Equirectangular Mars 2000 Sphere IAU, radius 3396190 m, standard parallel 0, central meridian 0",
+  "elevation": {
+    "source_url": "https://planetarymaps.usgs.gov/mosaic/mars2020_trn/HiRISE/JEZ_hirise_soc_006_DTM_MOLAtopography_DeltaGeoid_1m_Eqc_latTs0_lon0_blend40.tif",
+    "source_resolution_metres_per_pixel": 1.0,
+    "source_type": "Float32 GeoTIFF",
+    "local_crop": "Data/Raw/Mars/Jezero/jezero_landing_500m_dtm_1m.tif",
+    "runtime_input": "Data/Derived/Mars/Jezero/jezero_landing_500m_dtm_float32.bin"
+  },
+  "orthoimage": {
+    "source_url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/mars2020_trn/HiRISE/JEZ_hirise_soc_006_orthoMosaic_25cm_Eqc_latTs0_lon0_first.tif",
+    "source_resolution_metres_per_pixel": 0.25,
+    "source_type": "Byte GeoTIFF",
+    "local_crop": "Data/Raw/Mars/Jezero/jezero_landing_500m_ortho_25cm.tif",
+    "runtime_input": "Data/Derived/Mars/Jezero/jezero_landing_500m_ortho_25cm.png"
+  },
+  "publisher": "USGS Astrogeology Science Center",
+  "doi": "https://doi.org/10.5066/P9REJ9JN",
+  "catalog": "https://astrogeology.usgs.gov/search/map/mars_2020_terrain_relative_navigation_hirise_dtm_mosaic",
+  "usage": "Access constraints: none. Cite the authors and USGS product."
+}
+

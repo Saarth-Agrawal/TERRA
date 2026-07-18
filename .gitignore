@@ -1,0 +1,47 @@
+# Unity generated
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# IDE and OS
+.DS_Store
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Large, reproducible, or team-delivered assets
+Data/Raw/**
+Data/Derived/**
+External/References/**
+Assets/TERRA/Models/Rover/Source/**
+Assets/TERRA/Models/Rover/Imported/**
+Assets/StreamingAssets/TERRA/Mars/Jezero/**
+
+# Preserve directory instructions/manifests
+!Data/Raw/.gitkeep
+!Data/Derived/.gitkeep
+!External/References/.gitkeep
+!Assets/TERRA/Models/Rover/Source/README.md
+!Assets/TERRA/Models/Rover/Imported/README.md
+!Assets/StreamingAssets/TERRA/Mars/Jezero/README.md
+
+# Blender backups
+*.blend1
+*.blend2

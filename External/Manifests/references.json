@@ -1,0 +1,19 @@
+{
+  "references": [
+    {
+      "name": "NASA JPL Open Source Rover",
+      "repository": "https://github.com/nasa-jpl/open-source-rover.git",
+      "commit": "50dca639560b4b8cebf1852e6c7c2048ac770762",
+      "license": "Apache-2.0",
+      "purpose": "Rover hardware, parts, wiring, build documentation, and Onshape link"
+    },
+    {
+      "name": "Sebastian Lague Geographical Adventures",
+      "repository": "https://github.com/SebLague/Geographical-Adventures.git",
+      "commit": "82fcda20bebb033c749b2339e9ce3a6e58007699",
+      "license": "MIT",
+      "purpose": "Reference implementation for custom planetary mesh generation, shaders, LOD, and culling"
+    }
+  ]
+}
+

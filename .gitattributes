@@ -1,0 +1,19 @@
+* text=auto eol=lf
+
+*.cs text diff=csharp
+*.shader text
+*.compute text
+*.json text
+*.md text
+*.asset text
+*.meta text
+*.unity text
+*.prefab text
+
+# Only team-authored binary assets should use LFS. Raw NASA/USGS datasets stay out of Git.
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.glb filter=lfs diff=lfs merge=lfs -text
+*.step filter=lfs diff=lfs merge=lfs -text
+*.stp filter=lfs diff=lfs merge=lfs -text
+
