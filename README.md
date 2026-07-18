@@ -58,6 +58,8 @@ layers.
 | HiRISE Jezero landing terrain | Functional and validated |
 | Regional CTX Jezero terrain | Functional locally |
 | Environmental condition controls | Functional |
+| Adaptive whole-Mars terrain and streaming | Planned |
+| Olympus Mons regional environment | Planned |
 | Detailed rover CAD integration | In progress |
 | Rocker-bogie and drivetrain physics | Planned |
 | Rover telemetry and scenario comparison | Planned |
@@ -210,16 +212,92 @@ Implementation details, coordinates and resolution boundaries are documented in
 
 ## Roadmap
 
+### Foundation
+
 - [x] Create the Unity project and free-tool workflow.
 - [x] Generate an interactive Mars globe.
 - [x] Implement the real HiRISE Jezero landing zone.
 - [x] Add regional CTX terrain and environmental controls.
+
+### Whole-Mars exploration
+
+- [ ] Catalogue and version the global MOLA elevation and Mars imagery sources.
+- [ ] Replace the presentation globe with geographically indexed terrain tiles.
+- [ ] Generate a multi-resolution tile pyramid for the entire planet.
+- [ ] Implement an adaptive spherical mesh that adds triangles according to
+  terrain error, slope and distance from the camera.
+- [ ] Add distance-based levels of detail so orbital views never load
+  ground-resolution geometry.
+- [ ] Frustum-cull, horizon-cull and unload tiles that cannot be seen.
+- [ ] Stream only the terrain and textures required around the current camera.
+- [ ] Precompute expensive meshes, bounds and normal maps instead of rebuilding
+  the planet at runtime.
+- [ ] Add a floating-origin system to preserve coordinate and physics precision
+  across planet-scale travel.
+- [ ] Maintain reversible conversions between latitude/longitude, dataset pixels,
+  local east/north/up coordinates and Unity coordinates.
+- [ ] Create seamless, coordinate-preserving transitions from the Mars globe to
+  regional flight and local ground scenes.
+- [ ] Blend MOLA, HRSC, CTX and HiRISE layers without visible gaps at dataset
+  boundaries.
+- [ ] Add terrain skirts or shared edge samples to prevent cracks between tiles
+  and between levels of detail.
+- [ ] Move apparent small-scale detail into shaders and normal maps where real
+  collision geometry is unnecessary.
+- [ ] Add atmospheric scattering, altitude haze, dust and calibrated lighting to
+  make global terrain readable without pretending that the shaders are measured
+  surface geometry.
+- [ ] Display the active dataset, resolution, measured/synthetic status and
+  vertical scale for every location.
+- [ ] Benchmark tile loading, memory, frame time and precision on the 16 GB Apple
+  silicon target laptop.
+
+### Mars destinations
+
+- [ ] Automate the download and preparation of the existing 32 km Jezero CTX
+  context so a fresh clone can rebuild the complete scene.
+- [ ] Create a site registry that can load multiple destinations from manifests
+  instead of hard-coded scene logic.
+- [ ] Add Olympus Mons as the first extreme-terrain destination:
+  - [ ] build the complete volcano from MOLA and the regional HRSC mosaic;
+  - [ ] add higher-resolution HRSC/CTX coverage for the summit, flanks and scarp;
+  - [ ] select a CaSSIS or suitable stereo-derived local DTM for rover driving;
+  - [ ] create slope, traction, motor-load, energy and rollover scenarios;
+  - [ ] preserve true 1× relief for experiments and label any presentation-only
+    exaggeration.
+- [ ] Add Gale Crater as a Curiosity-linked comparison environment.
+- [ ] Add Gusev Crater for Spirit mission comparisons.
+- [ ] Add Meridiani Planum for Opportunity mission comparisons.
+- [ ] Add Elysium Planitia for InSight terrain context.
+- [ ] Add Chryse Planitia for Viking 1 and Pathfinder comparisons.
+- [ ] Add Utopia Planitia for Viking 2 comparisons.
+- [ ] Add Oxia Planum as the planned Rosalind Franklin destination.
+- [ ] Allow the user to select supported destinations directly from the globe.
+
+### Local surface fidelity
+
+- [ ] Define separate visual, collision and scientific-resolution levels for
+  every local site.
+- [ ] Stream detailed HiRISE terrain only inside supported driving zones.
+- [ ] Generate deterministic wheel-scale rocks, roughness and regolith where
+  orbital measurements are too coarse.
+- [ ] Clearly distinguish measured terrain from statistically generated
+  microterrain in the interface and exported results.
+- [ ] Add local high-detail physics bubbles while keeping distant terrain visual
+  only.
+- [ ] Validate geographic alignment, elevation, slope, seams and transitions for
+  every added dataset.
+
+### Rover and experiments
+
 - [ ] Import and optimize the complete rover CAD assembly.
 - [ ] Implement the articulated rocker-bogie suspension and drivetrain.
 - [ ] Add documented wheel-soil interaction parameters.
 - [ ] Implement configurable mechanical and environmental failure scenarios.
 - [ ] Identify an Open Source Rover limitation and implement the modification.
 - [ ] Add telemetry, repeatable experiments and original-versus-modified A/B runs.
+- [ ] Compare rover behaviour across Jezero, Olympus Mons and the other supported
+  terrain classes.
 
 ## References and attribution
 
