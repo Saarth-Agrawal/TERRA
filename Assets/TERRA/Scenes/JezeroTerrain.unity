@@ -509,7 +509,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 75e9696b92ff14b47a6b77d52607ba7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TERRA.Runtime::TERRA.CameraControl.MarsTerrainFlyCamera
-  walkSpeed: 6
+  walkSpeed: 65
   flySpeed: 65
   fastMultiplier: 4
   lookSensitivity: 0.18

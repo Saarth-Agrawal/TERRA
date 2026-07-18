@@ -7,7 +7,7 @@ namespace TERRA.CameraControl
     [RequireComponent(typeof(Camera))]
     public sealed class MarsTerrainFlyCamera : MonoBehaviour
     {
-        [SerializeField, Min(0.1f)] private float walkSpeed = 6.0f;
+        [SerializeField, Min(0.1f)] private float walkSpeed = 65.0f;
         [SerializeField, Min(0.1f)] private float flySpeed = 65.0f;
         [SerializeField, Min(1.0f)] private float fastMultiplier = 4.0f;
         [SerializeField, Min(0.01f)] private float lookSensitivity = 0.18f;
@@ -54,8 +54,11 @@ namespace TERRA.CameraControl
             if (mouse.leftButton.isPressed || mouse.rightButton.isPressed)
             {
                 Vector2 lookDelta = mouse.delta.ReadValue();
-                yaw += lookDelta.x * lookSensitivity;
-                pitch = Mathf.Clamp(pitch - lookDelta.y * lookSensitivity, -89.0f, 89.0f);
+                // Grab-style drag: pulling the view left turns the camera right, and
+                // pulling it upward pitches the camera down. The globe uses its own
+                // camera controller and is intentionally unaffected by this behavior.
+                yaw -= lookDelta.x * lookSensitivity;
+                pitch = Mathf.Clamp(pitch + lookDelta.y * lookSensitivity, -89.0f, 89.0f);
                 transform.rotation = Quaternion.Euler(pitch, yaw, 0.0f);
             }
 
