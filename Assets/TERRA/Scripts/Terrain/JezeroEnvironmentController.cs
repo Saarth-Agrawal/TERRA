@@ -14,6 +14,7 @@ namespace TERRA.Terrain
         [SerializeField, Range(0.0f, 1.0f)] private float dustOpacity = 0.06f;
         [SerializeField, Range(0.0f, 30.0f)] private float windSpeedMetresPerSecond = 5.0f;
         [SerializeField, Range(1.0f, 4.0f)] private float verticalExaggeration = 1.0f;
+        [SerializeField] private bool dustEnabled = true;
 
         private ParticleSystem dustParticles;
         private GUIStyle headingStyle;
@@ -28,6 +29,13 @@ namespace TERRA.Terrain
             highResolutionTerrain = highResolution;
         }
 
+        public void SetDustEnabled(bool enabled)
+        {
+            dustEnabled = enabled;
+            if (!dustEnabled) dustOpacity = 0.0f;
+            ApplyEnvironment();
+        }
+
         private void Start()
         {
             CreateDustParticles();
@@ -39,9 +47,9 @@ namespace TERRA.Terrain
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)
             {
-                if (keyboard.leftBracketKey.wasPressedThisFrame)
+                if (dustEnabled && keyboard.leftBracketKey.wasPressedThisFrame)
                     dustOpacity = Mathf.Clamp01(dustOpacity - 0.05f);
-                if (keyboard.rightBracketKey.wasPressedThisFrame)
+                if (dustEnabled && keyboard.rightBracketKey.wasPressedThisFrame)
                     dustOpacity = Mathf.Clamp01(dustOpacity + 0.05f);
                 if (keyboard.tKey.wasPressedThisFrame)
                     solarTimeHours = Mathf.Repeat(solarTimeHours + 1.0f, 24.0f);
@@ -54,6 +62,7 @@ namespace TERRA.Terrain
                         ? 1.0f
                         : Mathf.Min(4.0f, verticalExaggeration + 1.0f);
             }
+            if (!dustEnabled) dustOpacity = 0.0f;
             ApplyEnvironment();
             ApplyTerrainScale();
         }
@@ -154,9 +163,13 @@ namespace TERRA.Terrain
             GUI.Label(new Rect(x + 16, 55, 150, 22), $"Solar time  {solarTimeHours:00.0} h", labelStyle);
             solarTimeHours = GUI.HorizontalSlider(new Rect(x + 172, 61, 158, 18),
                 solarTimeHours, 0.0f, 24.0f);
-            GUI.Label(new Rect(x + 16, 87, 150, 22), $"Dust  {dustOpacity:0.00}", labelStyle);
-            dustOpacity = GUI.HorizontalSlider(new Rect(x + 172, 93, 158, 18),
-                dustOpacity, 0.0f, 1.0f);
+            GUI.Label(new Rect(x + 16, 87, 150, 22),
+                dustEnabled ? $"Dust  {dustOpacity:0.00}" : "Dust  disabled", labelStyle);
+            if (dustEnabled)
+            {
+                dustOpacity = GUI.HorizontalSlider(new Rect(x + 172, 93, 158, 18),
+                    dustOpacity, 0.0f, 1.0f);
+            }
             GUI.Label(new Rect(x + 16, 119, 150, 22), $"Wind  {windSpeedMetresPerSecond:0} m/s", labelStyle);
             windSpeedMetresPerSecond = GUI.HorizontalSlider(new Rect(x + 172, 125, 158, 18),
                 windSpeedMetresPerSecond, 0.0f, 30.0f);

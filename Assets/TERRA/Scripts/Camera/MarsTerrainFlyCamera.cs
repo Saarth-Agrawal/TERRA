@@ -194,7 +194,7 @@ namespace TERRA.CameraControl
             GUI.Label(new Rect(34, y + 38, 460, 22),
                 $"Mode: {(groundMode ? "GROUND" : "FLIGHT")}    Local position: {transform.position.x:0} E, {transform.position.z:0} N", labelStyle);
             GUI.Label(new Rect(34, y + 62, 460, 22),
-                $"Height above terrain: {heightAboveGround:0.0} m    Data: CTX 20 m + HiRISE 1 m", labelStyle);
+                $"Height above terrain: {heightAboveGround:0.0} m    Data: Jezero CTX regional terrain", labelStyle);
             GUI.Label(new Rect(34, y + 86, 560, 22),
                 "Mouse look   Esc release   Click re-lock   1/2/3 views   F mode   G globe", labelStyle);
         }

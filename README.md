@@ -46,6 +46,9 @@ layers.
 - Adjustable solar time, atmospheric dust and wind.
 - Optional 1×–4× presentation relief, with scientifically accurate 1× scale as
   the default.
+- True-scale NASA/JPL OSR v2 visual assembly with 1,215 mesh instances.
+- Force-based rover driving with six suspension contact points, braking,
+  recovery and a chase-camera mode.
 - On-screen mode, position, terrain-height and dataset information.
 - Editor tools for rebuilding and validating the Mars globe and Jezero scenes.
 
@@ -60,19 +63,20 @@ layers.
 | Environmental condition controls | Functional |
 | Adaptive whole-Mars terrain and streaming | Planned |
 | Olympus Mons regional environment | Planned |
-| Detailed rover CAD integration | In progress |
-| Rocker-bogie and drivetrain physics | Planned |
+| Detailed rover CAD integration | Functional locally |
+| Six-point rover driving physics | Functional prototype |
+| Fully articulated rocker-bogie and drivetrain | Planned |
 | Rover telemetry and scenario comparison | Planned |
 | T.E.R.R.A. innovative modification | Awaiting limitation selection |
 
 ## Controls
 
-### Jezero surface
+### Jezero camera
 
 | Input | Action |
 | --- | --- |
 | `W A S D` | Move |
-| Mouse drag | Look around |
+| Mouse movement | Look around |
 | `Shift` | Move faster |
 | Mouse wheel | Move forward/backward while flying |
 | `F` | Toggle ground and flight modes |
@@ -84,6 +88,18 @@ layers.
 | `[` / `]` | Decrease/increase dust |
 | `,` / `.` | Decrease/increase wind |
 | `X` | Cycle terrain relief between 1× and 4× |
+
+### Rover driving
+
+| Input | Action |
+| --- | --- |
+| `W` / `S` | Drive forward/reverse |
+| `A` / `D` | Steer left/right, including skid steering at low speed |
+| `Shift` | Use fast driving speed |
+| `Space` | Brake |
+| `C` | Toggle the rover-mounted walking-style camera and free camera |
+| `R` | Recover the rover at its starting position if stuck or overturned |
+| `P` | Run the automated forward/steer/brake/reverse drive check |
 
 ### Mars globe
 
@@ -290,7 +306,8 @@ Implementation details, coordinates and resolution boundaries are documented in
 
 ### Rover and experiments
 
-- [ ] Import and optimize the complete rover CAD assembly.
+- [x] Import and optimize the complete rover CAD assembly.
+- [x] Add an initial six-contact driving and suspension physics prototype.
 - [ ] Implement the articulated rocker-bogie suspension and drivetrain.
 - [ ] Add documented wheel-soil interaction parameters.
 - [ ] Implement configurable mechanical and environmental failure scenarios.

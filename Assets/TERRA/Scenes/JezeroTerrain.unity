@@ -161,7 +161,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0e08aa2809b5141a18ff707d5092cc3f, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: TERRA.Runtime::TERRA.Terrain.JezeroContextTerrain
   heightFile: TERRA/Mars/Jezero/Context/jezero_ctx_32km_dtm_float32.bin
   orthoimageFile: TERRA/Mars/Jezero/Context/jezero_ctx_32km_ortho_8m.jpg
@@ -196,7 +196,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &280943782
 Transform:
   m_ObjectHideFlags: 0
@@ -234,63 +234,6 @@ MonoBehaviour:
   buildOnStart: 1
   materialOverride: {fileID: 0}
   surfaceTint: {r: 1, g: 0.82, b: 0.7, a: 1}
---- !u!1001 &620400184
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.30159998
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
-      propertyPath: m_Name
-      value: NASA JPL Open Source Rover v2
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
 --- !u!1 &1157284543
 GameObject:
   m_ObjectHideFlags: 0
@@ -588,6 +531,185 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1890131466
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2140311231}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+      propertyPath: m_Name
+      value: NASA JPL OSR v2 Visual Model
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+--- !u!4 &1890131467 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8c95f9c111b0c4e4c81604717f3ab347, type: 3}
+  m_PrefabInstance: {fileID: 1890131466}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2140311227
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2140311231}
+  - component: {fileID: 2140311230}
+  - component: {fileID: 2140311229}
+  - component: {fileID: 2140311228}
+  m_Layer: 0
+  m_Name: NASA JPL Open Source Rover v2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2140311228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140311227}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc6945c83b5ec4fe993393ea9748c079, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: TERRA.Runtime::TERRA.Rover.RoverDriveController
+  maximumSpeedMetresPerSecond: 1.25
+  fastSpeedMultiplier: 2
+  driveAcceleration: 3.2
+  brakingAcceleration: 7
+  maximumTurnRateDegrees: 55
+  steeringResponse: 4.5
+  lateralGrip: 5.5
+  suspensionRestLength: 0.27
+  springStrength: 850
+  springDamper: 45
+  driveableSurfaces:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  startWithRoverCamera: 1
+  roverCameraPivotLocalPosition: {x: 0, y: 0.34, z: 0}
+  roverCameraDistance: 2.2
+  roverCameraMinimumDistance: 0.8
+  roverCameraMaximumDistance: 8
+  roverCameraZoomSensitivity: 0.35
+  roverCameraCollisionRadius: 0.12
+  roverLookSensitivity: 0.18
+  initialCameraPitch: 16
+--- !u!54 &2140311229
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140311227}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!65 &2140311230
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140311227}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!4 &2140311231
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140311227}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.25825, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1890131467}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -598,4 +720,4 @@ SceneRoots:
   - {fileID: 1438431508}
   - {fileID: 1821652254}
   - {fileID: 1157284545}
-  - {fileID: 620400184}
+  - {fileID: 2140311231}

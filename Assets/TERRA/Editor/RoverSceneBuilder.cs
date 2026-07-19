@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using TERRA.Rover;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,11 +15,11 @@ namespace TERRA.Editor
         private const string ScenePath = "Assets/TERRA/Scenes/JezeroTerrain.unity";
         private const string RoverName = "NASA JPL Open Source Rover v2";
 
-        // Measured from the untouched Onshape GLTF export. The source origin is
-        // at the assembly centre, 0.2866 m above its lowest wheel geometry.
-        private const float WheelClearanceFromOriginMetres = 0.2866f;
+        // Measured from the untouched Onshape GLTF export. Blender uses source
+        // Z as physical up; the lowest wheel geometry is 0.24325 m below origin.
+        private const float WheelClearanceFromOriginMetres = 0.24325f;
         private const float SurfaceClearanceMetres = 0.015f;
-        private const string AutoPlacementSessionKey = "TERRA.Rover.AutoPlacementChecked";
+        private const string AutoPlacementSessionKey = "TERRA.Rover.DriveV2AutoPlacementChecked";
 
         [InitializeOnLoadMethod]
         private static void ScheduleInitialPlacement()
@@ -31,13 +32,16 @@ namespace TERRA.Editor
             SessionState.SetBool(AutoPlacementSessionKey, true);
             EditorApplication.delayCall += () =>
             {
-                if (!File.Exists(ModelPath) || !File.Exists(ScenePath) ||
-                    GameObject.Find(RoverName) != null)
+                if (!File.Exists(ModelPath) || !File.Exists(ScenePath))
                 {
                     return;
                 }
 
-                ImportAndPlace();
+                GameObject rover = GameObject.Find(RoverName);
+                if (rover == null || rover.GetComponent<RoverDriveController>() == null)
+                {
+                    ImportAndPlace();
+                }
             };
         }
 
@@ -61,17 +65,28 @@ namespace TERRA.Editor
                 UnityEngine.Object.DestroyImmediate(previous);
             }
 
-            GameObject rover = PrefabUtility.InstantiatePrefab(source, scene) as GameObject;
-            if (rover == null)
+            GameObject rover = new(RoverName);
+            SceneManager.MoveGameObjectToScene(rover, scene);
+            rover.transform.SetPositionAndRotation(
+                new Vector3(0.0f, WheelClearanceFromOriginMetres + SurfaceClearanceMetres, 0.0f),
+                Quaternion.identity);
+            rover.AddComponent<BoxCollider>();
+            rover.AddComponent<RoverDriveController>();
+
+            GameObject visualModel = PrefabUtility.InstantiatePrefab(source, scene) as GameObject;
+            if (visualModel == null)
             {
                 throw new InvalidOperationException("Unity could not instantiate the rover model.");
             }
 
-            rover.name = RoverName;
-            rover.transform.SetPositionAndRotation(
-                new Vector3(0.0f, WheelClearanceFromOriginMetres + SurfaceClearanceMetres, 0.0f),
-                Quaternion.Euler(0.0f, -90.0f, 0.0f));
-            rover.transform.localScale = Vector3.one;
+            visualModel.name = "NASA JPL OSR v2 Visual Model";
+            visualModel.transform.SetParent(rover.transform, false);
+            visualModel.transform.localPosition = Vector3.zero;
+            // Source X is rover length, source Y is width and source Z is up.
+            // Map those axes to Unity +Z forward, +X right and +Y up.
+            visualModel.transform.localRotation = Quaternion.LookRotation(
+                Vector3.up, Vector3.right);
+            visualModel.transform.localScale = Vector3.one;
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -79,8 +94,8 @@ namespace TERRA.Editor
             SceneView.lastActiveSceneView?.FrameSelected();
             Debug.Log(
                 "Placed the true-scale NASA/JPL Open Source Rover v2 at the centre of Jezero. " +
-                "The FBX keeps the source assembly hierarchy and is visual-only; rover physics " +
-                "proxies will be added separately.");
+                "The FBX keeps the source assembly hierarchy, while a six-point suspension and " +
+                "lightweight chassis proxy provide runtime driving physics.");
         }
 
         [MenuItem("T.E.R.R.A./Rover/Validate NASA JPL Rover")]
@@ -91,6 +106,14 @@ namespace TERRA.Editor
             if (rover == null)
             {
                 throw new InvalidOperationException("The NASA/JPL rover is missing from Jezero.");
+            }
+
+            if (rover.GetComponent<RoverDriveController>() == null ||
+                rover.GetComponent<Rigidbody>() == null ||
+                rover.GetComponent<BoxCollider>() == null)
+            {
+                throw new InvalidOperationException(
+                    "The rover driving controller or physics proxy is missing.");
             }
 
             MeshFilter[] meshes = rover.GetComponentsInChildren<MeshFilter>(true);
@@ -108,9 +131,9 @@ namespace TERRA.Editor
                 bounds.Encapsulate(renderer.bounds);
             }
 
-            if (bounds.size.x < 0.35f || bounds.size.x > 0.85f ||
-                bounds.size.y < 0.35f || bounds.size.y > 0.70f ||
-                bounds.size.z < 0.35f || bounds.size.z > 0.85f)
+            if (bounds.size.x < 0.50f || bounds.size.x > 0.65f ||
+                bounds.size.y < 0.32f || bounds.size.y > 0.46f ||
+                bounds.size.z < 0.68f || bounds.size.z > 0.82f)
             {
                 throw new InvalidOperationException(
                     $"The rover is not at the expected real-world scale: {bounds.size} metres.");
