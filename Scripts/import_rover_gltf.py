@@ -19,6 +19,13 @@ from pathlib import Path
 import bpy
 
 
+def display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(Path.cwd()))
+    except ValueError:
+        return str(path)
+
+
 def arguments() -> tuple[Path, Path, Path]:
     try:
         separator = sys.argv.index("--")
@@ -75,7 +82,7 @@ def main() -> None:
             )
 
     report = {
-        "source": str(source_path),
+        "source": display_path(source_path),
         "source_bytes": source_path.stat().st_size,
         "blender_version": bpy.app.version_string,
         "objects": len(bpy.data.objects),

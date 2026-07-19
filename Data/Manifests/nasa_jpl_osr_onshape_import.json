@@ -1,0 +1,65 @@
+{
+  "source": "Data/Raw/Rover/NASA_JPL_OSR_v2_full_rover_Fine.gltf",
+  "source_bytes": 1063409444,
+  "blender_version": "5.2.0 LTS",
+  "objects": 2554,
+  "mesh_objects": 1215,
+  "empty_objects": 1339,
+  "unique_meshes": 572,
+  "materials": 44,
+  "unique_vertices": 14995403,
+  "unique_triangles": 19730669,
+  "instanced_vertices": 69928093,
+  "instanced_triangles": 95806225,
+  "maximum_hierarchy_depth": 6,
+  "roots": [
+    "full-rover"
+  ],
+  "top_level": [
+    {
+      "name": "body <1>",
+      "type": "EMPTY",
+      "descendant_meshes": 861
+    },
+    {
+      "name": "Corner Wheel Assembly <1>",
+      "type": "EMPTY",
+      "descendant_meshes": 24
+    },
+    {
+      "name": "Corner Wheel Assembly <2>",
+      "type": "EMPTY",
+      "descendant_meshes": 24
+    },
+    {
+      "name": "Corner Wheel Assembly <3>",
+      "type": "EMPTY",
+      "descendant_meshes": 24
+    },
+    {
+      "name": "Corner Wheel Assembly <4>",
+      "type": "EMPTY",
+      "descendant_meshes": 24
+    },
+    {
+      "name": "drive wheel assy <1>.004",
+      "type": "EMPTY",
+      "descendant_meshes": 17
+    },
+    {
+      "name": "drive wheel assy <2>",
+      "type": "EMPTY",
+      "descendant_meshes": 17
+    },
+    {
+      "name": "rocker-bogie <1>",
+      "type": "EMPTY",
+      "descendant_meshes": 112
+    },
+    {
+      "name": "rocker-bogie <2>",
+      "type": "EMPTY",
+      "descendant_meshes": 112
+    }
+  ]
+}

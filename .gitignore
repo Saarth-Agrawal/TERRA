@@ -40,8 +40,13 @@ Assets/StreamingAssets/TERRA/Mars/Jezero/**
 !External/References/.gitkeep
 !Assets/TERRA/Models/Rover/Source/README.md
 !Assets/TERRA/Models/Rover/Imported/README.md
+!Assets/TERRA/Models/Rover/Imported/NASA_JPL_OSR_v2_Runtime.fbx.meta
 !Assets/StreamingAssets/TERRA/Mars/Jezero/README.md
 
 # Blender backups
 *.blend1
 *.blend2
+
+# Python helper caches
+__pycache__/
+*.py[cod]

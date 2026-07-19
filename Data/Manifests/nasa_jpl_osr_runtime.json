@@ -1,0 +1,29 @@
+{
+  "source_blend": "Data/Raw/Rover/NASA_JPL_OSR_v2_full_rover_Master.blend",
+  "runtime_fbx": "Assets/TERRA/Models/Rover/Imported/NASA_JPL_OSR_v2_Runtime.fbx",
+  "objects": 2554,
+  "mesh_objects": 1215,
+  "materials": 44,
+  "unique_meshes": 572,
+  "original_unique_triangles": 19730669,
+  "runtime_unique_triangles": 2499852,
+  "runtime_instanced_triangles": 12078014,
+  "decimated_meshes": 275,
+  "preserved_small_mesh_threshold_triangles": 500,
+  "global_decimation_ratio": 0.12584954308767884,
+  "bounds_min_metres": [
+    -0.34322023391723633,
+    -0.2866000235080719,
+    -0.24324361979961395
+  ],
+  "bounds_max_metres": [
+    0.4076091945171356,
+    0.2866000533103943,
+    0.14366771280765533
+  ],
+  "dimensions_metres": [
+    0.750829428434372,
+    0.5732000768184662,
+    0.3869113326072693
+  ]
+}
