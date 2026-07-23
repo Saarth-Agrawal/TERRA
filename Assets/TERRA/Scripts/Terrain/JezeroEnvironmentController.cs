@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using TERRA.Rover;
 
 namespace TERRA.Terrain
 {
@@ -17,8 +18,10 @@ namespace TERRA.Terrain
         [SerializeField] private bool dustEnabled = true;
 
         private ParticleSystem dustParticles;
+        private RoverDriveController rover;
         private GUIStyle headingStyle;
         private GUIStyle labelStyle;
+        private float appliedVerticalExaggeration = -1.0f;
 
         public void Configure(Light directionalSun, Camera sceneCamera, Transform context,
             Transform highResolution)
@@ -69,9 +72,19 @@ namespace TERRA.Terrain
 
         private void ApplyTerrainScale()
         {
+            if (Mathf.Approximately(appliedVerticalExaggeration, verticalExaggeration))
+                return;
+
+            bool isRuntimeReliefChange = appliedVerticalExaggeration >= 0.0f;
             Vector3 scale = new(1.0f, verticalExaggeration, 1.0f);
             if (contextTerrain != null) contextTerrain.localScale = scale;
             if (highResolutionTerrain != null) highResolutionTerrain.localScale = scale;
+            appliedVerticalExaggeration = verticalExaggeration;
+            Physics.SyncTransforms();
+
+            if (!isRuntimeReliefChange) return;
+            rover ??= FindFirstObjectByType<RoverDriveController>();
+            rover?.ReseatAfterTerrainReliefChange();
         }
 
         private void ApplyEnvironment()

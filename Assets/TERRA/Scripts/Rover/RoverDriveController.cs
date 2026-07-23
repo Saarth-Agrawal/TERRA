@@ -10,7 +10,10 @@ namespace TERRA.Rover
     [RequireComponent(typeof(Rigidbody), typeof(BoxCollider))]
     public sealed class RoverDriveController : MonoBehaviour
     {
-        private const float WheelGroundClearanceMetres = 0.25825f;
+        // The lowest point of the imported CAD tyres is 0.24325 m below the
+        // rover origin. Sink the rigid tread 6 mm into the loose visual regolith
+        // to represent tyre/soil compression and remove a visible contact gap.
+        private const float RoverRootToTyreContactMetres = 0.23725f;
 
         [Header("Drive")]
         [SerializeField, Min(0.05f)] private float maximumSpeedMetresPerSecond = 1.25f;
@@ -19,10 +22,23 @@ namespace TERRA.Rover
         [SerializeField, Min(0.1f)] private float brakingAcceleration = 7.0f;
         [SerializeField, Range(10.0f, 120.0f)] private float maximumTurnRateDegrees = 55.0f;
         [SerializeField, Min(0.1f)] private float steeringResponse = 4.5f;
+        [SerializeField, Min(0.1f)] private float steeringInputRate = 3.0f;
+        [SerializeField, Min(0.1f)] private float steeringReturnRate = 4.5f;
         [SerializeField, Min(0.1f)] private float lateralGrip = 5.5f;
 
+        [Header("Spawn")]
+        // A broad CTX summit at source sample column 106, row 357. It is about
+        // 1,049 m above the landing-site reference with a 3.9 degree local slope.
+        [SerializeField] private Vector2 peakSpawnLocalCoordinates =
+            new(-8710.8f, -12135.4f);
+
+        [Header("Traction and passive resistance")]
+        [SerializeField, Range(0.0f, 0.2f)] private float rollingResistanceCoefficient = 0.035f;
+        [SerializeField, Min(0.0f)] private float passiveMotorHoldAcceleration = 2.0f;
+        [SerializeField, Min(0.0f)] private float passiveMotorDamping = 4.0f;
+
         [Header("Six-point suspension")]
-        [SerializeField, Min(0.05f)] private float suspensionRestLength = 0.27f;
+        [SerializeField, Min(0.05f)] private float suspensionRestLength = 0.23935f;
         [SerializeField, Min(1.0f)] private float springStrength = 850.0f;
         [SerializeField, Min(0.1f)] private float springDamper = 45.0f;
         [SerializeField] private LayerMask driveableSurfaces = ~0;
@@ -41,17 +57,20 @@ namespace TERRA.Rover
 
         private static readonly Vector3[] SuspensionPoints =
         {
-            new(-0.155f, 0.0f, 0.285f),
-            new( 0.155f, 0.0f, 0.285f),
-            new(-0.155f, 0.0f, 0.0f),
-            new( 0.155f, 0.0f, 0.0f),
-            new(-0.155f, 0.0f, -0.285f),
-            new( 0.155f, 0.0f, -0.285f)
+            new(-0.235f, 0.0f, 0.285f),
+            new( 0.235f, 0.0f, 0.285f),
+            new(-0.235f, 0.0f, 0.0f),
+            new( 0.235f, 0.0f, 0.0f),
+            new(-0.235f, 0.0f, -0.285f),
+            new( 0.235f, 0.0f, -0.285f)
         };
 
         private readonly RaycastHit[] raycastHits = new RaycastHit[24];
         private readonly RaycastHit[] cameraRaycastHits = new RaycastHit[24];
+        private readonly RaycastHit[] suspensionGroundHits = new RaycastHit[6];
+        private readonly bool[] suspensionGrounded = new bool[6];
         private Rigidbody body;
+        private RoverVisualMechanism visualMechanism;
         private Camera roverCamera;
         private MarsTerrainFlyCamera flyCamera;
         private Transform driveSurfaceRoot;
@@ -89,6 +108,11 @@ namespace TERRA.Rover
             body.maxAngularVelocity = 4.0f;
             body.centerOfMass = new Vector3(0.0f, 0.035f, 0.0f);
             body.isKinematic = true;
+            visualMechanism = GetComponent<RoverVisualMechanism>();
+            if (visualMechanism == null)
+            {
+                visualMechanism = gameObject.AddComponent<RoverVisualMechanism>();
+            }
 
             BoxCollider chassis = GetComponent<BoxCollider>();
             chassis.center = new Vector3(0.0f, 0.055f, 0.0f);
@@ -113,6 +137,7 @@ namespace TERRA.Rover
             // frame, then use the same highest-surface rule as the walking camera.
             yield return null;
             SnapToPlayableSurface();
+            visualMechanism.Initialize();
             body.isKinematic = false;
             body.WakeUp();
 
@@ -131,9 +156,16 @@ namespace TERRA.Rover
             throttleInput = roverCameraEnabled
                 ? Axis(keyboard.wKey.isPressed, keyboard.sKey.isPressed)
                 : 0.0f;
-            steeringInput = roverCameraEnabled
+            float targetSteeringInput = roverCameraEnabled
                 ? Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed)
                 : 0.0f;
+            float steeringRate = Mathf.Abs(targetSteeringInput) < Mathf.Abs(steeringInput)
+                ? steeringReturnRate
+                : steeringInputRate;
+            steeringInput = Mathf.MoveTowards(
+                steeringInput,
+                targetSteeringInput,
+                steeringRate * Time.unscaledDeltaTime);
             brakeInput = roverCameraEnabled && keyboard.spaceKey.isPressed;
             fastInput = roverCameraEnabled &&
                         (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
@@ -192,15 +224,19 @@ namespace TERRA.Rover
             averageGroundNormal = Vector3.zero;
             Vector3 roverUp = transform.up;
 
-            foreach (Vector3 localPoint in SuspensionPoints)
+            for (int wheelIndex = 0; wheelIndex < SuspensionPoints.Length; wheelIndex++)
             {
+                Vector3 localPoint = SuspensionPoints[wheelIndex];
                 Vector3 anchor = transform.TransformPoint(localPoint);
                 if (!TryGroundHit(anchor, -roverUp, suspensionRestLength + 0.12f,
                         out RaycastHit hit))
                 {
+                    suspensionGrounded[wheelIndex] = false;
                     continue;
                 }
 
+                suspensionGrounded[wheelIndex] = true;
+                suspensionGroundHits[wheelIndex] = hit;
                 groundedWheels++;
                 averageGroundNormal += hit.normal;
                 float compression = Mathf.Clamp01(
@@ -254,6 +290,7 @@ namespace TERRA.Rover
 
             float lateralSpeed = Vector3.Dot(body.linearVelocity, right);
             body.AddForce(-right * lateralSpeed * lateralGrip, ForceMode.Acceleration);
+            ApplyPassiveResistance();
 
             float currentYawRate = Vector3.Dot(body.angularVelocity, averageGroundNormal);
             float targetYawRate = steeringInput * maximumTurnRateDegrees * Mathf.Deg2Rad;
@@ -267,8 +304,52 @@ namespace TERRA.Rover
             }
         }
 
+        private void ApplyPassiveResistance()
+        {
+            Vector3 surfaceVelocity = Vector3.ProjectOnPlane(
+                body.linearVelocity, averageGroundNormal);
+            float surfaceSpeed = surfaceVelocity.magnitude;
+            if (surfaceSpeed > 0.0001f)
+            {
+                float normalGravity = Mathf.Abs(
+                    Vector3.Dot(Physics.gravity, averageGroundNormal));
+                float resistanceAcceleration = Mathf.Min(
+                    rollingResistanceCoefficient * normalGravity,
+                    surfaceSpeed / Time.fixedDeltaTime);
+                body.AddForce(
+                    -surfaceVelocity.normalized * resistanceAcceleration,
+                    ForceMode.Acceleration);
+            }
+
+            // The OSR's geared drive motors resist being back-driven when no
+            // motion is commanded. Counter the component of gravity along the
+            // terrain, up to the configured holding torque, and damp any creep.
+            if (Mathf.Abs(throttleInput) > 0.01f || brakeInput) return;
+            Vector3 slopeGravity = Vector3.ProjectOnPlane(
+                Physics.gravity, averageGroundNormal);
+            body.AddForce(
+                -Vector3.ClampMagnitude(slopeGravity, passiveMotorHoldAcceleration),
+                ForceMode.Acceleration);
+            body.AddForce(
+                -surfaceVelocity * passiveMotorDamping,
+                ForceMode.Acceleration);
+        }
+
         private void LateUpdate()
         {
+            if (visualMechanism != null && visualMechanism.IsInitialized)
+            {
+                float forwardSpeed = Vector3.Dot(body.linearVelocity, transform.forward);
+                float yawRate = Vector3.Dot(body.angularVelocity, transform.up);
+                visualMechanism.UpdateMechanism(
+                    suspensionGroundHits,
+                    suspensionGrounded,
+                    forwardSpeed,
+                    yawRate,
+                    steeringInput,
+                    Time.deltaTime);
+            }
+
             if (!roverCameraEnabled || roverCamera == null) return;
 
             Vector3 pivot = transform.TransformPoint(roverCameraPivotLocalPosition);
@@ -345,25 +426,15 @@ namespace TERRA.Rover
             // uses the first surface below it. Starting well above every local
             // mesh and selecting the highest valid hit gives the rover precisely
             // the same playable surface, without relying on terrain object names.
-            Ray ray = new(
-                new Vector3(transform.position.x, 5000.0f, transform.position.z),
-                Vector3.down);
-            RaycastHit[] hits = Physics.RaycastAll(
-                ray, 10000.0f, driveableSurfaces, QueryTriggerInteraction.Ignore);
-            RaycastHit selectedHit = default;
-            float highestSurface = float.NegativeInfinity;
-            foreach (RaycastHit hit in hits)
-            {
-                if (hit.collider == null || hit.collider.transform.IsChildOf(transform) ||
-                    hit.point.y <= highestSurface)
-                {
-                    continue;
-                }
-                highestSurface = hit.point.y;
-                selectedHit = hit;
-            }
+            Vector3 summitPosition = transform.position;
+            summitPosition.x = peakSpawnLocalCoordinates.x;
+            summitPosition.z = peakSpawnLocalCoordinates.y;
+            body.position = summitPosition;
+            transform.position = summitPosition;
 
-            if (selectedHit.collider == null)
+            Physics.SyncTransforms();
+            if (!TryFindHighestSurface(summitPosition.x, summitPosition.z,
+                    out RaycastHit selectedHit))
             {
                 Debug.LogError(
                     "Cannot place rover: no playable terrain collider exists below it.");
@@ -380,16 +451,92 @@ namespace TERRA.Rover
                     ? contextTerrain.transform
                     : selectedHit.collider.transform.root;
 
+            SeatBodyOnSurface(selectedHit);
             Vector3 position = body.position;
-            position.y = highestSurface + WheelGroundClearanceMetres;
-            body.position = position;
-            transform.position = position;
             resetPosition = position;
             resetRotation = transform.rotation;
             Debug.Log(
-                $"Placed rover on the walking camera's top surface " +
-                $"'{selectedHit.collider.name}' at elevation {highestSurface:0.00} m; " +
+                $"Placed rover at the CTX summit ({position.x:0.0}, {position.z:0.0}) on " +
+                $"'{selectedHit.collider.name}' at elevation {selectedHit.point.y:0.00} m; " +
                 $"rover root elevation is {position.y:0.00} m.");
+        }
+
+        public void ReseatAfterTerrainReliefChange()
+        {
+            if (body == null || driveSurfaceRoot == null) return;
+
+            Physics.SyncTransforms();
+            Vector3 previousPosition = body.position;
+            if (!TryFindHighestSurface(previousPosition.x, previousPosition.z,
+                    out RaycastHit surfaceHit))
+            {
+                Debug.LogWarning(
+                    "Relief changed, but no collider was found beneath the rover. " +
+                    "Returning to the last safe rover position.");
+                ResetRover();
+                return;
+            }
+
+            // A relief change can move the summit by kilometres because the CTX
+            // mesh uses real elevations. Teleport the rigidbody with the collider
+            // update and discard the now-invalid momentum so it cannot tunnel.
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            SeatBodyOnSurface(surfaceHit);
+            resetPosition = body.position;
+            resetRotation = transform.rotation;
+            Physics.SyncTransforms();
+            body.WakeUp();
+
+            if (selfTestActive)
+            {
+                selfTestActive = false;
+                Debug.Log("Rover drive self-test cancelled because terrain relief changed.");
+            }
+        }
+
+        private void SeatBodyOnSurface(RaycastHit surfaceHit)
+        {
+            Vector3 surfaceNormal = surfaceHit.normal.normalized;
+            Vector3 surfaceForward = Vector3.ProjectOnPlane(transform.forward, surfaceNormal);
+            if (surfaceForward.sqrMagnitude < 0.0001f)
+            {
+                surfaceForward = Vector3.ProjectOnPlane(transform.right, surfaceNormal);
+            }
+
+            Quaternion surfaceRotation = Quaternion.LookRotation(
+                surfaceForward.normalized, surfaceNormal);
+            Vector3 surfacePosition =
+                surfaceHit.point + (surfaceNormal * RoverRootToTyreContactMetres);
+            body.rotation = surfaceRotation;
+            transform.rotation = surfaceRotation;
+            body.position = surfacePosition;
+            transform.position = surfacePosition;
+        }
+
+        private bool TryFindHighestSurface(float x, float z, out RaycastHit selectedHit)
+        {
+            Ray ray = new(new Vector3(x, 50000.0f, z), Vector3.down);
+            RaycastHit[] hits = Physics.RaycastAll(
+                ray, 100000.0f, driveableSurfaces, QueryTriggerInteraction.Ignore);
+            selectedHit = default;
+            float highestSurface = float.NegativeInfinity;
+            foreach (RaycastHit hit in hits)
+            {
+                if (hit.collider == null || hit.collider.transform.IsChildOf(transform))
+                {
+                    continue;
+                }
+                if (driveSurfaceRoot != null &&
+                    !hit.collider.transform.IsChildOf(driveSurfaceRoot))
+                {
+                    continue;
+                }
+                if (hit.point.y <= highestSurface) continue;
+                highestSurface = hit.point.y;
+                selectedHit = hit;
+            }
+            return selectedHit.collider != null;
         }
 
         private void SetRoverCamera(bool enabled)

@@ -630,8 +630,14 @@ MonoBehaviour:
   brakingAcceleration: 7
   maximumTurnRateDegrees: 55
   steeringResponse: 4.5
+  steeringInputRate: 3
+  steeringReturnRate: 4.5
   lateralGrip: 5.5
-  suspensionRestLength: 0.27
+  peakSpawnLocalCoordinates: {x: -8710.8, y: -12135.4}
+  rollingResistanceCoefficient: 0.035
+  passiveMotorHoldAcceleration: 2
+  passiveMotorDamping: 4
+  suspensionRestLength: 0.23935
   springStrength: 850
   springDamper: 45
   driveableSurfaces:
