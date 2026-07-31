@@ -38,6 +38,7 @@ namespace TERRA.CameraControl
         {
             Mouse mouse = Mouse.current;
             Keyboard keyboard = Keyboard.current;
+            Gamepad gamepad = Gamepad.current;
             bool acceptPointerInput = inputWarmupFrames <= 0;
             if (inputWarmupFrames > 0) inputWarmupFrames--;
 
@@ -84,6 +85,12 @@ namespace TERRA.CameraControl
                 }
             }
 
+            if (gamepad != null && gamepad.rightTrigger.wasPressedThisFrame)
+            {
+                SceneManager.LoadScene("JezeroTerrain");
+                return;
+            }
+
             ClampOrbit();
             ApplyTransform();
         }
@@ -126,9 +133,9 @@ namespace TERRA.CameraControl
                 normal = { textColor = new Color(0.92f, 0.92f, 0.92f) }
             };
 
-            GUI.Box(new Rect(18, 18, 460, 112), GUIContent.none);
+            GUI.Box(new Rect(18, 18, 520, 112), GUIContent.none);
             GUI.Label(new Rect(32, 27, 380, 30), "T.E.R.R.A. — GLOBAL MARS", titleStyle);
-            GUI.Label(new Rect(32, 61, 430, 24), "Drag: orbit    Scroll: zoom    R: reset    J: Jezero surface", instructionStyle);
+            GUI.Label(new Rect(32, 61, 490, 24), "Drag: orbit    Scroll: zoom    R: reset    J/R2: Jezero surface", instructionStyle);
             string scale = globe == null ? "—" : $"{globe.ElevationExaggeration:0.#}×";
             GUI.Label(new Rect(32, 87, 430, 24), $"MOLA elevation: {scale}    X: toggle true 1× / visible 5×", instructionStyle);
         }

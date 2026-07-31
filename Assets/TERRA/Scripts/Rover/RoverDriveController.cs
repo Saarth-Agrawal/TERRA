@@ -3,6 +3,7 @@ using TERRA.CameraControl;
 using TERRA.Terrain;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 namespace TERRA.Rover
 {
@@ -54,6 +55,11 @@ namespace TERRA.Rover
         [SerializeField, Min(0.01f)] private float roverCameraCollisionRadius = 0.12f;
         [SerializeField, Min(0.01f)] private float roverLookSensitivity = 0.18f;
         [SerializeField, Range(-80.0f, 80.0f)] private float initialCameraPitch = 16.0f;
+
+        [Header("Gamepad")]
+        [Tooltip("Ignore small stick movement caused by controller drift.")]
+        [SerializeField, Range(0.0f, 0.5f)] private float gamepadDeadZone = 0.15f;
+        [SerializeField, Min(1.0f)] private float gamepadLookSensitivity = 140.0f;
 
         private static readonly Vector3[] SuspensionPoints =
         {
@@ -151,13 +157,25 @@ namespace TERRA.Rover
         {
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
-            if (keyboard == null) return;
+            Gamepad gamepad = Gamepad.current;
+            bool keyboardCanDrive = roverCameraEnabled && keyboard != null;
+            bool gamepadCanDrive = roverCameraEnabled && gamepad != null;
 
-            throttleInput = roverCameraEnabled
+            float keyboardThrottle = keyboardCanDrive
                 ? Axis(keyboard.wKey.isPressed, keyboard.sKey.isPressed)
                 : 0.0f;
-            float targetSteeringInput = roverCameraEnabled
+            float keyboardSteering = keyboardCanDrive
                 ? Axis(keyboard.dKey.isPressed, keyboard.aKey.isPressed)
+                : 0.0f;
+            Vector2 leftStick = gamepadCanDrive
+                ? ApplyDeadZone(gamepad.leftStick.ReadValue(), gamepadDeadZone)
+                : Vector2.zero;
+            float gamepadThrottle = leftStick.y;
+            throttleInput = roverCameraEnabled
+                ? StrongerInput(keyboardThrottle, gamepadThrottle)
+                : 0.0f;
+            float targetSteeringInput = roverCameraEnabled
+                ? StrongerInput(keyboardSteering, leftStick.x)
                 : 0.0f;
             float steeringRate = Mathf.Abs(targetSteeringInput) < Mathf.Abs(steeringInput)
                 ? steeringReturnRate
@@ -166,21 +184,40 @@ namespace TERRA.Rover
                 steeringInput,
                 targetSteeringInput,
                 steeringRate * Time.unscaledDeltaTime);
-            brakeInput = roverCameraEnabled && keyboard.spaceKey.isPressed;
+            brakeInput = roverCameraEnabled &&
+                         ((keyboard != null && keyboard.spaceKey.isPressed) ||
+                          (gamepad != null && gamepad.buttonEast.isPressed));
             fastInput = roverCameraEnabled &&
-                        (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed);
+                        ((keyboard != null &&
+                          (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed)) ||
+                         (gamepad != null && gamepad.buttonSouth.isPressed));
 
-            if (keyboard.cKey.wasPressedThisFrame)
+            if ((keyboard != null && keyboard.cKey.wasPressedThisFrame) ||
+                (gamepad != null && gamepad.startButton.wasPressedThisFrame))
             {
                 SetRoverCamera(!roverCameraEnabled);
             }
-            if (keyboard.rKey.wasPressedThisFrame)
+            if (keyboard != null && keyboard.rKey.wasPressedThisFrame)
             {
                 ResetRover();
             }
-            if (keyboard.pKey.wasPressedThisFrame && !selfTestActive)
+            if (((keyboard != null && keyboard.pKey.wasPressedThisFrame) ||
+                 (gamepad != null && gamepad.buttonNorth.wasPressedThisFrame)) && !selfTestActive)
             {
                 BeginDriveSelfTest();
+            }
+            if (gamepad != null && gamepad.rightTrigger.wasPressedThisFrame)
+            {
+                ReleaseCursor();
+                SceneManager.LoadScene("MarsGlobe");
+                return;
+            }
+            if (gamepad != null)
+            {
+                if (gamepad.dpad.right.wasPressedThisFrame || gamepad.dpad.up.wasPressedThisFrame)
+                    CycleExplorerMode(1);
+                else if (gamepad.dpad.left.wasPressedThisFrame || gamepad.dpad.down.wasPressedThisFrame)
+                    CycleExplorerMode(-1);
             }
 
             if (selfTestActive)
@@ -190,7 +227,7 @@ namespace TERRA.Rover
 
             if (roverCameraEnabled && mouse != null)
             {
-                if (keyboard.escapeKey.wasPressedThisFrame)
+                if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
                 {
                     ReleaseCursor();
                 }
@@ -215,6 +252,17 @@ namespace TERRA.Rover
                     roverCameraDistance - (zoom * roverCameraZoomSensitivity),
                     roverCameraMinimumDistance,
                     roverCameraMaximumDistance);
+            }
+
+            if (roverCameraEnabled && gamepad != null)
+            {
+                Vector2 lookInput = ApplyDeadZone(gamepad.rightStick.ReadValue(), gamepadDeadZone);
+                roverCameraYawOffset += lookInput.x * gamepadLookSensitivity * Time.unscaledDeltaTime;
+                roverCameraPitch = Mathf.Clamp(
+                    roverCameraPitch - (lookInput.y * gamepadLookSensitivity * Time.unscaledDeltaTime),
+                    -89.0f,
+                    89.0f);
+
             }
         }
 
@@ -539,6 +587,28 @@ namespace TERRA.Rover
             return selectedHit.collider != null;
         }
 
+        public void ActivateRoverCamera()
+        {
+            SetRoverCamera(true);
+        }
+
+        private void CycleExplorerMode(int direction)
+        {
+            // The cycle is Walk -> Flight -> Rover. Both D-pad axes cycle so
+            // the controller feels natural whichever direction the user swipes.
+            int currentMode = roverCameraEnabled ? 2 :
+                (flyCamera != null && flyCamera.IsGroundMode ? 0 : 1);
+            int nextMode = (currentMode + direction + 3) % 3;
+            if (nextMode == 2)
+            {
+                SetRoverCamera(true);
+                return;
+            }
+
+            SetRoverCamera(false);
+            flyCamera?.SetGroundMode(nextMode == 0);
+        }
+
         private void SetRoverCamera(bool enabled)
         {
             roverCameraEnabled = enabled;
@@ -674,15 +744,18 @@ namespace TERRA.Rover
             };
 
             float y = 18.0f;
-            GUI.Box(new Rect(18, y, 390, 112), GUIContent.none);
+            GUI.Box(new Rect(18, y, 450, 132), GUIContent.none);
             GUI.Label(new Rect(34, y + 8, 350, 24), "T.E.R.R.A. ROVER DRIVE", headingStyle);
             GUI.Label(new Rect(34, y + 36, 350, 20),
                 $"W/S drive   A/D steer   Shift fast   Space brake", labelStyle);
             GUI.Label(new Rect(34, y + 58, 350, 20),
                 $"C camera   R recover   P self-test   Grounded: {groundedWheels}/6", labelStyle);
             GUI.Label(new Rect(34, y + 80, 350, 20),
+                "DS4: left stick drive/steer   X fast   Circle brake", labelStyle);
+            GUI.Label(new Rect(34, y + 102, 430, 20),
                 $"Speed: {body.linearVelocity.magnitude:0.00} m/s" +
                 $"    Camera: {(roverCameraEnabled ? "ROVER" : "FREE")}" +
+                $"    DS4: {(Gamepad.current != null ? "CONNECTED" : "not detected")}" +
                 (selfTestActive ? "    SELF-TEST" : string.Empty), labelStyle);
         }
 
@@ -700,6 +773,20 @@ namespace TERRA.Rover
         private static float Axis(bool positive, bool negative)
         {
             return (positive ? 1.0f : 0.0f) - (negative ? 1.0f : 0.0f);
+        }
+
+        private static float StrongerInput(float first, float second)
+        {
+            return Mathf.Abs(second) > Mathf.Abs(first) ? second : first;
+        }
+
+        private static Vector2 ApplyDeadZone(Vector2 input, float deadZone)
+        {
+            float magnitude = input.magnitude;
+            if (magnitude <= deadZone) return Vector2.zero;
+
+            float scaledMagnitude = (magnitude - deadZone) / (1.0f - deadZone);
+            return input.normalized * Mathf.Clamp01(scaledMagnitude);
         }
 
         private static void LockCursor()

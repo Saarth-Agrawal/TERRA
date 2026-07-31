@@ -101,6 +101,22 @@ layers.
 | `R` | Recover the rover at its starting position if stuck or overturned |
 | `P` | Run the automated forward/steer/brake/reverse drive check |
 
+### PS4 DUALSHOCK 4 rover driving
+
+Connect the controller by USB or Bluetooth before starting the simulation. The
+HUD reports **DS4: CONNECTED** when Unity detects it.
+
+| Input | Action |
+| --- | --- |
+| Left stick | Drive forward/reverse and steer |
+| Right stick | Look around from rover camera |
+| D-pad, any direction | Cycle Walk Explorer → Flight Explorer → Rover |
+| `X` | Fast drive / explorer speed boost |
+| Circle | Brake |
+| Options | Toggle rover/free camera |
+| Triangle | Run the drive self-test |
+| `R2` | Toggle between Mars globe and Jezero open world |
+
 ### Mars globe
 
 | Input | Action |
