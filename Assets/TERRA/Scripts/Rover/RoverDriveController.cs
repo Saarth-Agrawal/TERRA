@@ -214,10 +214,14 @@ namespace TERRA.Rover
             }
             if (gamepad != null)
             {
-                if (gamepad.dpad.right.wasPressedThisFrame || gamepad.dpad.up.wasPressedThisFrame)
-                    CycleExplorerMode(1);
-                else if (gamepad.dpad.left.wasPressedThisFrame || gamepad.dpad.down.wasPressedThisFrame)
-                    CycleExplorerMode(-1);
+                if (gamepad.dpad.left.wasPressedThisFrame)
+                    SelectExplorerMode(ExplorerMode.Walk);
+                else if (gamepad.dpad.up.wasPressedThisFrame)
+                    SelectExplorerMode(ExplorerMode.Flight);
+                else if (gamepad.dpad.right.wasPressedThisFrame)
+                    SelectExplorerMode(ExplorerMode.Rover);
+                else if (gamepad.dpad.down.wasPressedThisFrame)
+                    SelectExplorerMode(ExplorerMode.Walk);
             }
 
             if (selfTestActive)
@@ -592,21 +596,23 @@ namespace TERRA.Rover
             SetRoverCamera(true);
         }
 
-        private void CycleExplorerMode(int direction)
+        private enum ExplorerMode
         {
-            // The cycle is Walk -> Flight -> Rover. Both D-pad axes cycle so
-            // the controller feels natural whichever direction the user swipes.
-            int currentMode = roverCameraEnabled ? 2 :
-                (flyCamera != null && flyCamera.IsGroundMode ? 0 : 1);
-            int nextMode = (currentMode + direction + 3) % 3;
-            if (nextMode == 2)
+            Walk,
+            Flight,
+            Rover
+        }
+
+        private void SelectExplorerMode(ExplorerMode mode)
+        {
+            if (mode == ExplorerMode.Rover)
             {
                 SetRoverCamera(true);
                 return;
             }
 
             SetRoverCamera(false);
-            flyCamera?.SetGroundMode(nextMode == 0);
+            flyCamera?.SetGroundMode(mode == ExplorerMode.Walk);
         }
 
         private void SetRoverCamera(bool enabled)
@@ -755,6 +761,7 @@ namespace TERRA.Rover
             GUI.Label(new Rect(34, y + 102, 430, 20),
                 $"Speed: {body.linearVelocity.magnitude:0.00} m/s" +
                 $"    Camera: {(roverCameraEnabled ? "ROVER" : "FREE")}" +
+                $"    Steer: {steeringInput:0.00}" +
                 $"    DS4: {(Gamepad.current != null ? "CONNECTED" : "not detected")}" +
                 (selfTestActive ? "    SELF-TEST" : string.Empty), labelStyle);
         }

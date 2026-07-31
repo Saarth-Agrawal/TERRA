@@ -110,12 +110,13 @@ HUD reports **DS4: CONNECTED** when Unity detects it.
 | --- | --- |
 | Left stick | Drive forward/reverse and steer |
 | Right stick | Look around from rover camera |
-| D-pad, any direction | Cycle Walk Explorer → Flight Explorer → Rover |
+| D-pad Left / Up / Right | Walk Explorer / Flight Explorer / Rover |
 | `X` | Fast drive / explorer speed boost |
 | Circle | Brake |
 | Options | Toggle rover/free camera |
 | Triangle | Run the drive self-test |
 | `R2` | Toggle between Mars globe and Jezero open world |
+| `L2` | Cycle terrain relief / globe elevation scale |
 
 ### Mars globe
 

@@ -11,6 +11,7 @@ namespace TERRA.CameraControl
         [SerializeField] private Transform target;
         [SerializeField] private MarsGlobe globe;
         [SerializeField, Min(0.01f)] private float orbitSensitivity = 0.32f;
+        [SerializeField, Min(1.0f)] private float gamepadOrbitSensitivity = 95.0f;
         [SerializeField, Range(0.5f, 0.995f)] private float zoomStep = 0.975f;
         [SerializeField, Min(1.0f)] private float distance = 255.0f;
         [SerializeField] private float yawDegrees = 220.0f;
@@ -74,15 +75,26 @@ namespace TERRA.CameraControl
                     return;
                 }
 
-                if (keyboard.xKey.wasPressedThisFrame && globe != null)
-                {
-                    globe.ToggleElevationScale();
-                }
-
                 if (keyboard.rKey.wasPressedThisFrame)
                 {
                     ResetView();
                 }
+            }
+
+            if (gamepad != null)
+            {
+                Vector2 orbitInput = gamepad.rightStick.ReadValue();
+                yawDegrees += orbitInput.x * gamepadOrbitSensitivity * Time.unscaledDeltaTime;
+                pitchDegrees = Mathf.Clamp(
+                    pitchDegrees - (orbitInput.y * gamepadOrbitSensitivity * Time.unscaledDeltaTime),
+                    -88.0f,
+                    88.0f);
+            }
+
+            if (((keyboard != null && keyboard.xKey.wasPressedThisFrame) ||
+                 (gamepad != null && gamepad.leftTrigger.wasPressedThisFrame)) && globe != null)
+            {
+                globe.ToggleElevationScale();
             }
 
             if (gamepad != null && gamepad.rightTrigger.wasPressedThisFrame)
@@ -135,9 +147,9 @@ namespace TERRA.CameraControl
 
             GUI.Box(new Rect(18, 18, 520, 112), GUIContent.none);
             GUI.Label(new Rect(32, 27, 380, 30), "T.E.R.R.A. — GLOBAL MARS", titleStyle);
-            GUI.Label(new Rect(32, 61, 490, 24), "Drag: orbit    Scroll: zoom    R: reset    J/R2: Jezero surface", instructionStyle);
+            GUI.Label(new Rect(32, 61, 490, 24), "Drag/right stick: orbit    Scroll: zoom    R: reset    J/R2: Jezero surface", instructionStyle);
             string scale = globe == null ? "—" : $"{globe.ElevationExaggeration:0.#}×";
-            GUI.Label(new Rect(32, 87, 430, 24), $"MOLA elevation: {scale}    X: toggle true 1× / visible 5×", instructionStyle);
+            GUI.Label(new Rect(32, 87, 430, 24), $"MOLA elevation: {scale}    X/L2: toggle true 1× / visible 5×", instructionStyle);
         }
     }
 }

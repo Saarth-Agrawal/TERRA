@@ -81,10 +81,12 @@ namespace TERRA.CameraControl
 
             if (gamepad != null)
             {
-                if (gamepad.dpad.right.wasPressedThisFrame || gamepad.dpad.up.wasPressedThisFrame)
-                    CycleExplorerMode(1);
-                else if (gamepad.dpad.left.wasPressedThisFrame || gamepad.dpad.down.wasPressedThisFrame)
-                    CycleExplorerMode(-1);
+                if (gamepad.dpad.left.wasPressedThisFrame || gamepad.dpad.down.wasPressedThisFrame)
+                    SetGroundMode(true);
+                else if (gamepad.dpad.up.wasPressedThisFrame)
+                    SetGroundMode(false);
+                else if (gamepad.dpad.right.wasPressedThisFrame)
+                    ActivateRoverMode();
             }
 
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
@@ -155,18 +157,10 @@ namespace TERRA.CameraControl
             else UpdateHeightAboveGround();
         }
 
-        private void CycleExplorerMode(int direction)
+        private void ActivateRoverMode()
         {
-            int currentMode = groundMode ? 0 : 1;
-            int nextMode = (currentMode + direction + 3) % 3;
-            if (nextMode == 2)
-            {
-                RoverDriveController rover = FindFirstObjectByType<RoverDriveController>();
-                rover?.ActivateRoverCamera();
-                return;
-            }
-
-            SetGroundMode(nextMode == 0);
+            RoverDriveController rover = FindFirstObjectByType<RoverDriveController>();
+            rover?.ActivateRoverCamera();
         }
 
         private void GoToLandingSite()
@@ -247,7 +241,7 @@ namespace TERRA.CameraControl
             GUI.Label(new Rect(34, y + 62, 460, 22),
                 $"Height above terrain: {heightAboveGround:0.0} m    Data: Jezero CTX regional terrain", labelStyle);
             GUI.Label(new Rect(34, y + 86, 560, 22),
-                "DS4: D-pad modes   left stick move   right stick look   R2 globe", labelStyle);
+                "DS4: Left walk   Up flight   Right rover   sticks move/look   R2 globe", labelStyle);
         }
 
         private static void LockCursor()

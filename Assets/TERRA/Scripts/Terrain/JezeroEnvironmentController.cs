@@ -48,6 +48,7 @@ namespace TERRA.Terrain
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
+            Gamepad gamepad = Gamepad.current;
             if (keyboard != null)
             {
                 if (dustEnabled && keyboard.leftBracketKey.wasPressedThisFrame)
@@ -60,10 +61,13 @@ namespace TERRA.Terrain
                     windSpeedMetresPerSecond = Mathf.Max(0.0f, windSpeedMetresPerSecond - 1.0f);
                 if (keyboard.periodKey.wasPressedThisFrame)
                     windSpeedMetresPerSecond = Mathf.Min(30.0f, windSpeedMetresPerSecond + 1.0f);
-                if (keyboard.xKey.wasPressedThisFrame)
-                    verticalExaggeration = verticalExaggeration >= 4.0f
-                        ? 1.0f
-                        : Mathf.Min(4.0f, verticalExaggeration + 1.0f);
+            }
+            if ((keyboard != null && keyboard.xKey.wasPressedThisFrame) ||
+                (gamepad != null && gamepad.leftTrigger.wasPressedThisFrame))
+            {
+                verticalExaggeration = verticalExaggeration >= 4.0f
+                    ? 1.0f
+                    : Mathf.Min(4.0f, verticalExaggeration + 1.0f);
             }
             if (!dustEnabled) dustOpacity = 0.0f;
             ApplyEnvironment();
@@ -191,7 +195,7 @@ namespace TERRA.Terrain
                 $"Relief  {verticalExaggeration:0.0}x{(verticalExaggeration <= 1.01f ? " (true scale)" : "")}", labelStyle);
             verticalExaggeration = GUI.HorizontalSlider(new Rect(x + 172, 183, 158, 18),
                 verticalExaggeration, 1.0f, 4.0f);
-            GUI.Label(new Rect(x + 16, 203, 320, 20), "X cycles relief; keep 1x for physical accuracy", labelStyle);
+            GUI.Label(new Rect(x + 16, 203, 320, 20), "X/L2 cycles relief; keep 1x for physical accuracy", labelStyle);
         }
     }
 }
